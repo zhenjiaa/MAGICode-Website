@@ -80,7 +80,7 @@ if(cfg.video){
  link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)playFilm()}
 }
 const views=[[19,'Living room','客厅'],[16,'Sofa & table','沙发与茶几'],[14,'TV wall','电视墙'],[10,'Dining area','餐区']];
-let view=0,mode='reveal';
+let view=0,mode=new URLSearchParams(location.search).get('view')==='renders'?'color':'reveal';
 const slider=$('#slider'),box=$('#compare'),viewer=$('#viewer');
 function divide(){
  let x=+slider.value;box.style.setProperty('--split',x+'%');
