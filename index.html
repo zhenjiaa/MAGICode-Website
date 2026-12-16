@@ -12,12 +12,12 @@
 <meta name="description" content="Explore geometry-guided synthesis of Blender programs, compare source meshes and reconstructions, and explore the single-image modeling benchmark.">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="assets/film_poster.webp">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=242595b5a6">
 <script src="config.js?v=4f6b575721" defer></script>
 <script src="stool.js" defer></script>
 <script src="measurements.js" defer></script>
 <script src="geometry-tools.js" defer></script>
-<script src="main.js?v=147e4bd00b" defer></script>
+<script src="main.js?v=e7a352420f" defer></script>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -70,11 +70,15 @@
 <div class="wrap" id="viewer">
 <div class="compare" id="compare">
 <img id="out" loading="lazy" alt="Living room with furniture rebuilt from programs" draggable="false">
+<img id="highlight-layer" loading="lazy" alt="" draggable="false" aria-hidden="true">
 <img id="in" loading="lazy" alt="Original room geometry" draggable="false">
 <div class="label left"><svg><use href="#cube"/></svg><span id="source-label" data-zh="原始网格">Source mesh</span></div>
 <div class="label right"><svg><use href="#code"/></svg><span id="program-label" data-zh="代码重建">Program render</span></div>
 <div class="line"><div><svg><use href="#arrows"/></svg></div></div>
 <input type="range" min="0" max="100" value="43" id="slider" aria-label="Reveal source mesh or program output">
+<button type="button" id="highlight" aria-pressed="false" aria-controls="compare">
+<span class="highlight-switch" aria-hidden="true"></span><span data-zh="高亮重建资产">Highlight Rebuilt Assets</span>
+</button>
 <button class="expand" id="fullscreen" aria-label="Enlarge comparison" aria-pressed="false"><svg><use href="#expand"/></svg></button>
 </div>
 <div class="control">

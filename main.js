@@ -82,6 +82,10 @@ if(cfg.video){
 const views=[[19,'Living room','客厅'],[16,'Sofa & table','沙发与茶几'],[14,'TV wall','电视墙'],[10,'Dining area','餐区']];
 // Keep old cached room images out of a new comparison. Offline assets are already embedded.
 const roomVersions={
+ "highlight10": "9c58b0a38d",
+ "highlight14": "32ee010917",
+ "highlight16": "3ca24ce7eb",
+ "highlight19": "54e810a040",
  "left10": "ea4754a139",
  "left14": "e8632adddb",
  "left16": "1849d8c6d3",
@@ -96,21 +100,49 @@ function roomAsset(id){
  return roomVersions[id] && !url.startsWith('data:') ? url+'?v='+roomVersions[id] : url
 }
 const startView=new URLSearchParams(location.search).get('view');
-let view=0,mode=['renders','original'].includes(startView)?'color':'reveal';
+let view=0,mode=['renders','original','highlight'].includes(startView)?'color':'reveal';
 const slider=$('#slider'),box=$('#compare'),viewer=$('#viewer');
+const highlight=$('#highlight'),layer=$('#highlight-layer'),output=$('#out');
+let highlighted=startView==='highlight',previousSplit=slider.value;
 if(startView==='original')slider.value='100';
+if(highlighted)slider.value='0';
+function updateHighlight(){
+ // Both images must belong to the current viewpoint before revealing the overlay.
+ const ready=layer.complete && layer.naturalWidth && output.complete && output.naturalWidth;
+ layer.style.visibility=ready?'visible':'hidden';
+ const lit=highlighted && !!ready;
+ box.classList.toggle('lit',lit);
+ highlight.setAttribute('aria-pressed',String(highlighted));
+ $('#program-label').textContent=lit?t('MAGICode assets','MAGICode 重建资产'):
+  mode==='wire'?t('Program mesh','程序网格'):t('Program render','代码重建');
+ output.alt=t(views[view][1],views[view][2])+' · '+(lit?t('Rebuilt assets highlighted in blue','蓝色标出重建资产'):$('#program-label').textContent);
+}
+layer.onload=output.onload=updateHighlight;
+highlight.onclick=()=>{
+ if(!highlighted){
+  previousSplit=slider.value;
+  slider.value='0'
+ }else slider.value=previousSplit;
+ highlighted=!highlighted;
+ updateHighlight();divide()
+};
 function divide(){
  let x=+slider.value;box.style.setProperty('--split',x+'%');
  slider.setAttribute('aria-valuetext',x+'% '+t('source','原件'));
  $('.left').style.opacity=x<14?0:1;$('.right').style.opacity=x>86?0:1
 }
-slider.oninput=divide;
+slider.oninput=()=>{
+ if(highlighted)previousSplit=slider.value;
+ divide()
+};
 function updateView(){
- const [i,en,cn]=views[view];$('#in').src=roomAsset((mode==='color'?'left':'source')+i);$('#out').src=roomAsset((mode==='wire'?'wire':'right')+i);
+ const [i,en,cn]=views[view];$('#in').src=roomAsset((mode==='color'?'left':'source')+i);
+ output.src=roomAsset((mode==='wire'?'wire':'right')+i);
+ layer.src=roomAsset('highlight'+i);
  $('#viewname').textContent=t(en,cn);
  $('#source-label').textContent=mode==='color'?t('Original render','原始渲染'):t('Source mesh','原始网格');
- $('#program-label').textContent=mode==='wire'?t('Program mesh','程序网格'):t('Program render','代码重建');
- $('#in').alt=t(en,cn)+' · '+$('#source-label').textContent;$('#out').alt=t(en,cn)+' · '+$('#program-label').textContent;
+ updateHighlight();
+ $('#in').alt=t(en,cn)+' · '+$('#source-label').textContent;
  pressed('#modes button',b=>b.dataset.mode===mode);pressed('.dots button',(_,i)=>i===view);divide()
 }
 views.forEach(([id,en,cn],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',en+' / '+cn);b.onclick=()=>{view=i;updateView()};$('#dots').append(b)});
