@@ -20,14 +20,22 @@ function active(){
 }
 window.addEventListener('scroll',active,{passive:true});active();
 function link(parent,url,en,cn,icon){
- if(!url)return;const a=document.createElement('a');a.href=url;a.className=parent==='.actions'?'pill':'alink';a.innerHTML=svg(icon)+'<span data-zh="'+cn+'">'+en+'</span>';$(parent).append(a)
+ if(!url)return;const a=document.createElement('a');a.href=url;a.className='alink';a.innerHTML=svg(icon)+'<span data-zh="'+cn+'">'+en+'</span>';$(parent).append(a)
 }
 if(cfg.affiliation){const line=document.createElement('div');line.textContent=cfg.affiliation;$('#authors').append(line)}
-link('.actions',cfg.paper,'Paper','论文','doc');link('.actions',cfg.repository,'GitHub','代码仓库','repo');
+link('#abstract',cfg.paper,'Paper','论文','doc');
 if(cfg.repository){
- const repo=$('.actions a[href="'+cfg.repository+'"]');
- $('#film-link').after(repo);
- repo.target='_blank';repo.rel='noopener noreferrer'
+ const repo=$('#repo-link');
+ repo.href=cfg.repository;
+ repo.hidden=false
+}
+if(cfg.dataset){
+ const dataset=$('#dataset-link');
+ dataset.href=cfg.dataset;
+ dataset.removeAttribute('aria-disabled');
+ const label=dataset.querySelector('span');
+ label.textContent='Dataset';
+ label.dataset.zh='数据集'
 }
 link('#dataset',cfg.dataset,'Dataset','获取数据集','layers');link('#bench',cfg.benchmark,'Benchmark','评测入口','layers');
 // Decode the offline copy only on the first play gesture.

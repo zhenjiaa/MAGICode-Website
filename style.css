@@ -34,7 +34,7 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
  .byline{max-width:385px;margin:auto;font-size:clamp(13px,3.85vw,16px);gap:4px 14px}
 }
 .actions{justify-content:center;gap:11px;flex-wrap:wrap;margin-top:25px}
-.pill{font-size:14px;font-weight:550;justify-content:center;gap:9px;background:#1b2033;color:white;border-radius:28px;min-height:42px;padding:9px 20px}.pill:hover{background:#444ed0;transform:translateY(-2px)}.pill svg{width:17px;height:17px}
+.pill{font-size:14px;font-weight:550;justify-content:center;gap:9px;background:#1b2033;color:white;border-radius:28px;min-height:42px;padding:9px 20px}.pill[aria-disabled]{background:#eef0f7;color:#545c74;cursor:default}.pill[href]:hover{background:#444ed0;transform:translateY(-2px)}.pill svg{width:17px;height:17px}
 .compare{isolation:isolate;position:relative;--split:43%;aspect-ratio:2.26;overflow:hidden;border-radius:18px;box-shadow:0 14px 34px -16px #222f602b;background:#edf0fa;user-select:none}
 .compare>img{width:100%;height:100%;object-fit:cover;object-position:50% 61%;position:absolute;inset:0;pointer-events:none}
 #in{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
@@ -69,7 +69,10 @@ body:has(dialog[open]),body:has(.expanded){overflow:hidden}
 #film-start:hover span,#film-start:focus-visible span{background:var(--blue)}
 #film-start:focus-visible{outline-offset:-5px}
 #film-start time{position:absolute;right:2%;bottom:4%;background:#111425cf;font-size:clamp(12px,1.2vw,15px);font-weight:550;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:6px}
-@media(max-width:580px){.actions:has(a[target="_blank"]) [data-open="code"]{display:none}.actions:has(#film-link:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:310px;margin-inline:auto}}
+@media(max-width:435px){
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:266px;margin-inline:auto}
+ #dataset-link{grid-column:1/-1}
+}
 .prose,.block{border-top:1px solid var(--line);padding:72px 0}.prose{display:grid;grid-template-columns:1fr 2.65fr;gap:20px;margin-top:62px}
 h2{font-size:clamp(34px,3.35vw,48px);font-weight:650;letter-spacing:-.035em}
 h3{text-wrap:balance;font-size:24px;font-weight:600;letter-spacing:-.032em}
