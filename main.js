@@ -80,8 +80,25 @@ if(cfg.video){
  link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)playFilm()}
 }
 const views=[[19,'Living room','客厅'],[16,'Sofa & table','沙发与茶几'],[14,'TV wall','电视墙'],[10,'Dining area','餐区']];
-let view=0,mode=new URLSearchParams(location.search).get('view')==='renders'?'color':'reveal';
+// Keep old cached room images out of a new comparison. Offline assets are already embedded.
+const roomVersions={
+ "left10": "ea4754a139",
+ "left14": "e8632adddb",
+ "left16": "1849d8c6d3",
+ "left19": "1273720424",
+ "right10": "5f5756ec38",
+ "right14": "abe45589e0",
+ "right16": "68642816d4",
+ "right19": "7c3b479318"
+};
+function roomAsset(id){
+ const url=asset(id);
+ return roomVersions[id] && !url.startsWith('data:') ? url+'?v='+roomVersions[id] : url
+}
+const startView=new URLSearchParams(location.search).get('view');
+let view=0,mode=['renders','original'].includes(startView)?'color':'reveal';
 const slider=$('#slider'),box=$('#compare'),viewer=$('#viewer');
+if(startView==='original')slider.value='100';
 function divide(){
  let x=+slider.value;box.style.setProperty('--split',x+'%');
  slider.setAttribute('aria-valuetext',x+'% '+t('source','原件'));
@@ -89,7 +106,7 @@ function divide(){
 }
 slider.oninput=divide;
 function updateView(){
- const [i,en,cn]=views[view];$('#in').src=asset((mode==='color'?'left':'source')+i);$('#out').src=asset((mode==='wire'?'wire':'right')+i);
+ const [i,en,cn]=views[view];$('#in').src=roomAsset((mode==='color'?'left':'source')+i);$('#out').src=roomAsset((mode==='wire'?'wire':'right')+i);
  $('#viewname').textContent=t(en,cn);
  $('#source-label').textContent=mode==='color'?t('Original render','原始渲染'):t('Source mesh','原始网格');
  $('#program-label').textContent=mode==='wire'?t('Program mesh','程序网格'):t('Program render','代码重建');
