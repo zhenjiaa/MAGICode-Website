@@ -22,16 +22,16 @@ nav a.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;heigh
 .magic{background:linear-gradient(108deg,#316de5 5%,#5053da 59%,#7548db);background-clip:text;-webkit-text-fill-color:transparent;padding-right:.045em;margin-right:-.027em}
 .stars{position:absolute;right:-.46em;top:-.06em;fill:#7452e6;stroke:none;width:.46em;height:.46em}
 .long{display:block;font-size:clamp(24px,2.42vw,35px);letter-spacing:-.025em;margin-top:15px;line-height:1.22;font-weight:450;color:#22283b}.long span{white-space:nowrap}.long b{color:var(--blue);font-weight:750}
-#authors{margin-top:20px;color:#373e57}
-.byline{display:flex;justify-content:center;flex-wrap:wrap;gap:5px clamp(16px,2.2vw,32px);font-size:clamp(16px,1.44vw,20px);font-weight:500;line-height:1.4}
-.byline span{white-space:nowrap}
-.byline sup,.author-note b{color:var(--blue);font-weight:700}
-.byline sup{margin-left:2px;line-height:0}
-.author-note{color:var(--muted);margin-top:6px;font-size:14px}
-@media(max-width:640px){
+#authors{margin-top:20px;color:#30364e}
+.byline{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px clamp(16px,2vw,30px);font-size:clamp(16px,1.44vw,20px);font-weight:550;line-height:1.6}
+.byline>*{white-space:nowrap}
+.byline a{border-radius:3px}
+.byline svg{width:.72em;height:.72em;vertical-align:.07em;margin-left:.19em;color:#747b90;stroke-width:1.7}
+.byline a:is(:hover,:focus-visible),.byline a:is(:hover,:focus-visible) svg{color:var(--blue)}
+.byline sup{color:#c65c36;margin-left:.09em;font-size:.8em;font-weight:700;line-height:0}
+@media(max-width:760px){
  #authors{margin-top:16px}
  .byline{max-width:385px;margin:auto;font-size:clamp(13px,3.85vw,16px);gap:4px 14px}
- .author-note{margin-top:5px;font-size:12px}
 }
 .actions{justify-content:center;gap:11px;flex-wrap:wrap;margin-top:25px}
 .pill{font-size:14px;font-weight:550;justify-content:center;gap:9px;background:#1b2033;color:white;border-radius:28px;min-height:42px;padding:9px 20px}.pill:hover{background:#444ed0;transform:translateY(-2px)}.pill svg{width:17px;height:17px}
