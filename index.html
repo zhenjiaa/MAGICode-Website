@@ -13,11 +13,12 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="assets/film_poster.webp?v=0d6e28288f">
 <link rel="stylesheet" href="style.css?v=3efd28f4fd">
-<script src="config.js?v=aa58aaa016" defer></script>
+<script src="config.js?v=b7cedb356c" defer></script>
 <script src="stool.js" defer></script>
 <script src="measurements.js" defer></script>
 <script src="geometry-tools.js" defer></script>
-<script src="main.js?v=efd488c964" defer></script>
+<script src="assets/hls-1.6.13.light.min.js" defer></script>
+<script src="main.js?v=c680307e95" defer></script>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -70,6 +71,7 @@
 <div class="wrap" id="film-quality" hidden>
  <span id="quality-label" data-zh="画质">Quality</span>
  <div role="group" aria-labelledby="quality-label">
+  <button type="button" data-resolution="auto" aria-pressed="false" data-zh="自动" hidden>Auto</button>
   <button type="button" data-resolution="720" aria-pressed="true" data-zh="720p 流畅">720p</button>
   <button type="button" data-resolution="1080" aria-pressed="false" data-zh="1080p 高清">1080p HD</button>
  </div>

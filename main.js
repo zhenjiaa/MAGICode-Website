@@ -70,38 +70,73 @@ if(cfg.video){
   v.append(tr)
  }
  const offline=!!$('.film-part');
- let source=(!offline && cfg.preview720)||cfg.video;
+ const online=!offline && location.protocol.startsWith('http') && !!cfg.stream;
+ const native=online && !!v.canPlayType('application/vnd.apple.mpegurl');
+ const mse=online && window.Hls?.isSupported();
+ const choices=all('#film-quality button');
+ let quality=(mse||native)?'auto':'720', player=null, pending=null;
+ function markQuality(value){
+  quality=value;
+  for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.resolution===quality));
+ }
+ function resume(){
+  v.play().catch(()=>{if(v.error)start.hidden=false});
+ }
+ function state(){
+  return pending||{time:v.currentTime,playing:!v.paused&&!v.ended,rate:v.playbackRate};
+ }
+ function load(request, fallback=false){
+  pending=request;
+  if(player){player.destroy();player=null}
+  v.onloadedmetadata=()=>{
+   if(Math.abs(v.currentTime-request.time)>.4)v.currentTime=Math.min(request.time,v.duration);
+   v.playbackRate=request.rate;
+   v.onloadedmetadata=null;
+   pending=null;
+  };
+  const streaming=!fallback && quality!=='1080' && (mse||native);
+  function recover(){
+   const saved=state();
+   markQuality('720');
+   load(saved,true);
+  }
+  v.onerror=streaming?recover:()=>{start.hidden=false};
+  v.preload='auto';
+  if(streaming && mse){
+   const h=new Hls({startPosition:request.time,startLevel:quality==='auto'?0:1,
+    maxBufferLength:20,maxMaxBufferLength:26,maxBufferSize:3500000,backBufferLength:12,capLevelToPlayerSize:false,enableWorker:true});
+   player=h;
+   h.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&player===h)recover()});
+   h.on(Hls.Events.MANIFEST_PARSED,()=>{if(quality==='720')h.loadLevel=1});
+   h.loadSource(cfg.stream+'master.m3u8');
+   h.attachMedia(v);
+  }else{
+   v.src=offline?offlineFilm(all('.film-part')):streaming?
+     cfg.stream+(quality==='auto'?'master':'720')+'.m3u8':
+     quality==='1080'||!cfg.preview720?cfg.video:cfg.preview720;
+   if(request.time)v.currentTime=request.time;
+  }
+  if(request.playing)resume();
+ }
  if(!offline && cfg.preview720){
   $('#film-quality').hidden=false;
   $('#film').classList.add('has-quality');
-  const choices=all('#film-quality button');
-  let pending=null;
-  for(const button of choices)button.onclick=()=>{
-   const next=button.dataset.resolution==='720'?cfg.preview720:cfg.video;
-   if(source===next)return;
-   source=next;
-   for(const el of choices)el.setAttribute('aria-pressed',String(el===button));
-   if(!v.hasAttribute('src'))return;
-   const state=pending||{time:v.currentTime,playing:!v.paused&&!v.ended,rate:v.playbackRate};
-   pending=state;
-   v.onloadedmetadata=()=>{
-    if(Math.abs(v.currentTime-state.time)>.35)v.currentTime=Math.min(state.time,v.duration);
-    v.playbackRate=state.rate;
-    pending=null;
-    v.onloadedmetadata=null;
-   };
-   v.src=source;
-   v.preload='auto';
-   v.currentTime=state.time;
-   if(state.playing)v.play().catch(()=>{if(v.error)start.hidden=false});
+  $('[data-resolution="auto"]').hidden=!native&&!mse;
+  markQuality(quality);
+  for(const b of choices)b.onclick=()=>{
+   if(quality===b.dataset.resolution)return;
+   markQuality(b.dataset.resolution);
+   if(player&&quality!=='1080'){
+    player.nextLevel=quality==='720'?1:-1;
+   }else if(v.hasAttribute('src')||pending)load(state());
   };
  }
  function playFilm(){
-  if(!v.hasAttribute('src'))v.src=offline?offlineFilm(all('.film-part')):source;
   start.hidden=true;
   v.controls=true;
   v.focus({preventScroll:true});
-  v.play().catch(()=>{if(v.error)start.hidden=false})
+  if(!v.hasAttribute('src')||v.error)load({time:0,rate:1,playing:true});
+  else resume();
  }
  start.onclick=playFilm;
  link.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)playFilm()}
@@ -289,7 +324,7 @@ function setupGallery(){
  strip.style.setProperty('--count',items.length);
  // The second copy fills the viewport while the first moves past its left edge.
  for(const copy of [false,true])for(const [id] of items){
-  const el=new Image();el.alt='';el.src=asset(id);el.draggable=false;
+  const el=new Image();el.loading='lazy';el.fetchPriority='low';el.alt='';el.src=asset(id);el.draggable=false;
   if(copy)el.setAttribute('aria-hidden','true');
   strip.append(el)
  }
