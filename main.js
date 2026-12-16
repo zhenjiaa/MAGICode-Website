@@ -22,7 +22,12 @@ window.addEventListener('scroll',active,{passive:true});active();
 function link(parent,url,en,cn,icon){
  if(!url)return;const a=document.createElement('a');a.href=url;a.className='alink';a.innerHTML=svg(icon)+'<span data-zh="'+cn+'">'+en+'</span>';$(parent).append(a)
 }
-if(cfg.affiliation){const line=document.createElement('div');line.textContent=cfg.affiliation;$('#authors').append(line)}
+if(cfg.affiliation){
+ const line=document.createElement('p');
+ line.className='affiliation';
+ line.textContent=cfg.affiliation;
+ $('#authors').append(line)
+}
 link('#abstract',cfg.paper,'Paper','论文','doc');
 if(cfg.repository){
  const repo=$('#repo-link');
