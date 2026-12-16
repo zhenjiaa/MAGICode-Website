@@ -69,8 +69,35 @@ if(cfg.video){
   Object.assign(tr,{kind:'subtitles',label:'简体中文',srclang:'zh',src:cfg.subtitles,default:zh});
   v.append(tr)
  }
+ const offline=!!$('.film-part');
+ let source=(!offline && cfg.preview720)||cfg.video;
+ if(!offline && cfg.preview720){
+  $('#film-quality').hidden=false;
+  $('#film').classList.add('has-quality');
+  const choices=all('#film-quality button');
+  let pending=null;
+  for(const button of choices)button.onclick=()=>{
+   const next=button.dataset.resolution==='720'?cfg.preview720:cfg.video;
+   if(source===next)return;
+   source=next;
+   for(const el of choices)el.setAttribute('aria-pressed',String(el===button));
+   if(!v.hasAttribute('src'))return;
+   const state=pending||{time:v.currentTime,playing:!v.paused&&!v.ended,rate:v.playbackRate};
+   pending=state;
+   v.onloadedmetadata=()=>{
+    if(Math.abs(v.currentTime-state.time)>.35)v.currentTime=Math.min(state.time,v.duration);
+    v.playbackRate=state.rate;
+    pending=null;
+    v.onloadedmetadata=null;
+   };
+   v.src=source;
+   v.preload='auto';
+   v.currentTime=state.time;
+   if(state.playing)v.play().catch(()=>{if(v.error)start.hidden=false});
+  };
+ }
  function playFilm(){
-  if(!v.hasAttribute('src'))v.src=$('.film-part')?offlineFilm(all('.film-part')):cfg.video;
+  if(!v.hasAttribute('src'))v.src=offline?offlineFilm(all('.film-part')):source;
   start.hidden=true;
   v.controls=true;
   v.focus({preventScroll:true});
